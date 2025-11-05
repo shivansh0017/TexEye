@@ -1,0 +1,3042 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Factory Management System</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        overflow: hidden;
+      }
+
+      /* Login Screen Styles */
+      .login-container {
+        display: flex;
+        height: 100vh;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      }
+      .login-left {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .stars {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+      }
+      .star {
+        position: absolute;
+        width: 2px;
+        height: 2px;
+        background: #fff;
+        border-radius: 50%;
+        animation: twinkle 3s infinite;
+      }
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0.3;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      .meteor {
+        position: absolute;
+        width: 100px;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.8)
+        );
+        transform: rotate(-45deg);
+        animation: meteor 5s linear infinite;
+      }
+      @keyframes meteor {
+        0% {
+          transform: translate(-100px, -100px) rotate(-45deg);
+          opacity: 0;
+        }
+        50% {
+          opacity: 1;
+        }
+        100% {
+          transform: translate(500px, 500px) rotate(-45deg);
+          opacity: 0;
+        }
+      }
+      .planet {
+        width: 250px;
+        height: 250px;
+        border-radius: 50%;
+        background: linear-gradient(
+          135deg,
+          #0f4c81 0%,
+          #1e88e5 50%,
+          #64b5f6 100%
+        );
+        position: relative;
+        box-shadow: 0 0 80px rgba(30, 136, 229, 0.5);
+        animation: float 6s ease-in-out infinite;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-20px);
+        }
+      }
+      .planet::before {
+        content: "";
+        position: absolute;
+        width: 80px;
+        height: 40px;
+        background: rgba(25, 70, 110, 0.5);
+        border-radius: 50%;
+        top: 60px;
+        left: 50px;
+      }
+      .planet::after {
+        content: "";
+        position: absolute;
+        width: 60px;
+        height: 60px;
+        background: rgba(25, 70, 110, 0.4);
+        border-radius: 50%;
+        bottom: 70px;
+        right: 60px;
+      }
+      .logo-text {
+        margin-top: 40px;
+        font-size: 48px;
+        letter-spacing: 12px;
+        color: #64b5f6;
+        font-weight: 300;
+        text-shadow: 0 0 20px rgba(100, 181, 246, 0.5);
+      }
+      .login-right {
+        flex: 1;
+        background: rgba(30, 136, 229, 0.1);
+        backdrop-filter: blur(10px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 60px;
+      }
+      .login-form {
+        width: 100%;
+        max-width: 400px;
+      }
+      .form-title {
+        font-size: 32px;
+        color: #64b5f6;
+        margin-bottom: 40px;
+        text-align: center;
+      }
+      .input-group {
+        margin-bottom: 25px;
+      }
+      .input-group label {
+        display: block;
+        color: #90caf9;
+        margin-bottom: 8px;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .input-group input,
+      .input-group select {
+        width: 100%;
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(100, 181, 246, 0.3);
+        border-radius: 4px;
+        color: #fff;
+        font-size: 16px;
+        transition: 0.3s;
+      }
+      .input-group input:focus,
+      .input-group select:focus {
+        outline: none;
+        border-color: #64b5f6;
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .input-group select option {
+        background: #16213e;
+        color: #fff;
+      }
+      .button-group {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+      }
+      .btn {
+        flex: 1;
+        padding: 15px;
+        background: transparent;
+        border: 2px solid #64b5f6;
+        color: #64b5f6;
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.3s;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+      .btn:hover {
+        background: #64b5f6;
+        color: #16213e;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(100, 181, 246, 0.3);
+      }
+      .forgot-password {
+        text-align: center;
+        margin-top: 20px;
+        color: #90caf9;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .forgot-password:hover {
+        color: #64b5f6;
+      }
+
+      /* Dashboard */
+      .dashboard {
+        display: none;
+        height: 100vh;
+        background: #0a0e27;
+      }
+      .dashboard.active {
+        display: flex;
+      }
+      .sidebar {
+        width: 250px;
+        background: #151932;
+        padding: 20px 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .sidebar-header {
+        padding: 0 20px 30px;
+        border-bottom: 1px solid rgba(100, 181, 246, 0.1);
+      }
+      .sidebar-header h2 {
+        color: #64b5f6;
+        font-size: 24px;
+        margin-bottom: 5px;
+      }
+      .sidebar-header .role {
+        color: #90caf9;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .sidebar-menu {
+        flex: 1;
+        padding: 20px 0;
+      }
+      .menu-item {
+        padding: 15px 20px;
+        color: #90caf9;
+        cursor: pointer;
+        transition: 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      /* Scoped highlights per dashboard (prevents bleed across tabs) */
+      #operatorDashboard .menu-item.active,
+      #engineerDashboard .menu-item.active,
+      #ownerDashboard .menu-item.active {
+        background: rgba(100, 181, 246, 0.1);
+        color: #64b5f6;
+        border-left: 3px solid #64b5f6;
+      }
+      #operatorDashboard .menu-item:hover,
+      #engineerDashboard .menu-item:hover,
+      #ownerDashboard .menu-item:hover {
+        background: rgba(100, 181, 246, 0.08);
+        color: #64b5f6;
+      }
+
+      #operatorDashboard .menu-item.active,
+      #engineerDashboard .menu-item.active,
+      #ownerDashboard .menu-item.active {
+        background: rgba(100, 181, 246, 0.1);
+        color: #64b5f6;
+        border-left: 3px solid #64b5f6;
+      }
+      .logout-btn {
+        margin: 20px;
+        padding: 12px;
+        background: transparent;
+        border: 2px solid #e57373;
+        color: #e57373;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      .logout-btn:hover {
+        background: #e57373;
+        color: #fff;
+      }
+      .main-content {
+        flex: 1;
+        padding: 30px;
+        overflow-y: auto;
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+      }
+      .header h1 {
+        color: #64b5f6;
+        font-size: 32px;
+      }
+
+      /* Common Cards */
+      .card {
+        background: #151932;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 20px;
+        border-left: 4px solid #64b5f6;
+      }
+      .card h3 {
+        color: #64b5f6;
+        font-size: 18px;
+        margin-bottom: 15px;
+        text-transform: uppercase;
+      }
+      .card-content {
+        color: #90caf9;
+      }
+
+      /* Factory Map */
+      .factory-map {
+        background: #151932;
+        border-radius: 12px;
+        padding: 30px;
+        margin-bottom: 20px;
+        min-height: 400px;
+        position: relative;
+      }
+      .factory-map h3 {
+        color: #64b5f6;
+        margin-bottom: 20px;
+      }
+      .loom-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-top: 20px;
+      }
+      .loom-marker {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: 0.3s;
+        border: 2px solid transparent;
+      }
+      .loom-marker:hover {
+        transform: translateY(-3px);
+        border-color: #64b5f6;
+        box-shadow: 0 5px 15px rgba(100, 181, 246, 0.3);
+      }
+      .loom-marker h4 {
+        color: #64b5f6;
+        margin-bottom: 10px;
+      }
+      .loom-marker .ehu {
+        font-size: 24px;
+        color: #fff;
+        font-weight: bold;
+        margin: 10px 0;
+      }
+      .loom-marker .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 8px;
+      }
+      .loom-marker .status-dot.operational {
+        background: #4caf50;
+        box-shadow: 0 0 8px #4caf50;
+      }
+      .loom-marker .status-dot.warning {
+        background: #ff9800;
+        box-shadow: 0 0 8px #ff9800;
+      }
+
+      /* Temperature Card */
+      .temp-card {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        border-radius: 12px;
+        padding: 25px;
+        text-align: center;
+      }
+      .temp-card h3 {
+        color: #64b5f6;
+        margin-bottom: 15px;
+      }
+      .temp-value {
+        font-size: 48px;
+        color: #fff;
+        font-weight: bold;
+      }
+      .temp-label {
+        color: #90caf9;
+        font-size: 14px;
+        margin-top: 10px;
+      }
+
+      /* Grid Layouts */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+      .overview-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      /* Alert Cards */
+      .alerts-section {
+        background: #151932;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 20px;
+      }
+      .alerts-section h3 {
+        color: #64b5f6;
+        margin-bottom: 20px;
+      }
+      .alert-item {
+        padding: 15px;
+        margin-bottom: 10px;
+        border-radius: 6px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .alert-item.warning {
+        background: rgba(255, 152, 0, 0.1);
+        border-left: 4px solid #ff9800;
+      }
+      .alert-item.error {
+        background: rgba(244, 67, 54, 0.1);
+        border-left: 4px solid #f44336;
+      }
+      .alert-item.info {
+        background: rgba(33, 150, 243, 0.1);
+        border-left: 4px solid #2196f3;
+      }
+      .alert-time {
+        color: #90caf9;
+        font-size: 12px;
+      }
+      .alert-message {
+        color: #fff;
+        margin-bottom: 5px;
+      }
+
+      /* Corrective Actions */
+      .action-item {
+        background: rgba(76, 175, 80, 0.1);
+        border-left: 4px solid #4caf50;
+        padding: 15px;
+        margin-bottom: 10px;
+        border-radius: 6px;
+      }
+      .action-item .action-title {
+        color: #4caf50;
+        font-weight: bold;
+        margin-bottom: 5px;
+      }
+      .action-item .action-desc {
+        color: #90caf9;
+        font-size: 14px;
+      }
+
+      /* Engineer Error Logs */
+      .error-log {
+        background: #151932;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 20px;
+      }
+      .error-log h3 {
+        color: #64b5f6;
+        margin-bottom: 20px;
+      }
+      .log-item {
+        background: rgba(244, 67, 54, 0.05);
+        border-left: 4px solid #f44336;
+        padding: 15px;
+        margin-bottom: 10px;
+        border-radius: 6px;
+      }
+      .log-item .log-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+      .log-item .log-type {
+        color: #f44336;
+        font-weight: bold;
+      }
+      .log-item .log-time {
+        color: #90caf9;
+        font-size: 12px;
+      }
+      .log-item .log-desc {
+        color: #fff;
+        font-size: 14px;
+      }
+
+      /* Event Logs */
+      .event-log {
+        background: #151932;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 20px;
+      }
+      .event-log h3 {
+        color: #64b5f6;
+        margin-bottom: 20px;
+      }
+      .event-item {
+        padding: 12px;
+        margin-bottom: 8px;
+        border-radius: 6px;
+        background: rgba(100, 181, 246, 0.05);
+        border-left: 3px solid #64b5f6;
+      }
+      .event-item .event-time {
+        color: #64b5f6;
+        font-size: 12px;
+        font-weight: bold;
+      }
+      .event-item .event-desc {
+        color: #90caf9;
+        font-size: 14px;
+        margin-top: 5px;
+      }
+
+      /* Owner Dashboard - Charts */
+      .chart-card {
+        background: #151932;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 20px;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      .chart-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(100, 181, 246, 0.2);
+      }
+      .chart-card h3 {
+        color: #64b5f6;
+        margin-bottom: 20px;
+      }
+      .chart-placeholder {
+        background: rgba(30, 136, 229, 0.1);
+        border-radius: 8px;
+        padding: 40px;
+        text-align: center;
+        color: #90caf9;
+        min-height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+      }
+      .chart-bar {
+        background: linear-gradient(135deg, #1e88e5, #64b5f6);
+        height: 100%;
+        border-radius: 4px;
+        transition: 0.3s;
+      }
+      .chart-bars {
+        display: flex;
+        gap: 20px;
+        align-items: flex-end;
+        height: 150px;
+        margin-top: 20px;
+      }
+      .bar-container {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+      .bar-label {
+        color: #90caf9;
+        font-size: 12px;
+      }
+
+      /* Overview Cards */
+      .overview-card {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        border-radius: 12px;
+        color: #fff;
+        padding: 25px;
+      }
+      .overview-card h3 {
+        font-size: 14px;
+        color: #90caf9;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+      }
+      .overview-card .value {
+        font-size: 36px;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+      .overview-card .trend {
+        font-size: 14px;
+        color: #4caf50;
+      }
+      .overview-card .trend.down {
+        color: #f44336;
+      }
+
+      /* Button Styles */
+      .action-btn {
+        padding: 12px 24px;
+        background: transparent;
+        border: 2px solid #64b5f6;
+        color: #64b5f6;
+        cursor: pointer;
+        border-radius: 6px;
+        transition: 0.3s;
+        font-size: 14px;
+        margin: 5px;
+      }
+      .action-btn:hover {
+        background: #64b5f6;
+        color: #16213e;
+      }
+      .action-btn.primary {
+        background: #64b5f6;
+        color: #16213e;
+      }
+      .action-btn.primary:hover {
+        background: #1e88e5;
+      }
+
+      /* Factory Detail View */
+      .factory-detail {
+        background: #151932;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 20px;
+      }
+      .factory-detail h3 {
+        color: #64b5f6;
+        margin-bottom: 20px;
+      }
+      .factory-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+
+      /* Back Button */
+      .back-button {
+        background: transparent;
+        border: 2px solid #64b5f6;
+        color: #64b5f6;
+        padding: 10px 20px;
+        cursor: pointer;
+        margin-bottom: 20px;
+        transition: 0.3s;
+        border-radius: 6px;
+      }
+      .back-button:hover {
+        background: #64b5f6;
+        color: #16213e;
+      }
+
+      /* View Toggle */
+      .view {
+        display: none;
+      }
+      .view.active {
+        display: block;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .status-text {
+        font-size: 12px;
+        margin-top: 6px;
+      }
+      .status-text.ok {
+        color: #90caf9;
+      } /* blue-ish “all good” */
+      .status-text.warn {
+        color: #ff9800;
+      } /* orange warning */
+      .status-text.crit {
+        color: #ef4444;
+      } /* red critical */
+      /* add this near your other dot styles */
+      .status-dot.critical {
+        background: #ef4444;
+        box-shadow: 0 0 8px #ef4444;
+      }
+      .loom-marker .status-dot.critical {
+        background: #ef4444;
+        box-shadow: 0 0 8px #ef4444;
+      }
+      .status-text {
+        font-size: 12px;
+        margin-top: 6px;
+        font-weight: 600;
+      }
+
+      .status-text.ok {
+        color: #4caf50; /* ✅ Green for Operational */
+      }
+
+      .status-text.warn {
+        color: #ff9800; /* 🟠 Orange for Attention Needed */
+      }
+
+      .status-text.crit {
+        color: #ef4444; /* 🔴 Red for Critical / Down */
+      }
+
+      .status-dot.operational {
+        background: #4caf50;
+        box-shadow: 0 0 8px #4caf50;
+      }
+
+      .status-dot.warning {
+        background: #ff9800;
+        box-shadow: 0 0 8px #ff9800;
+      }
+
+      .status-dot.critical {
+        background: #ef4444;
+        box-shadow: 0 0 8px #ef4444;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+      <div class="login-left">
+        <div class="stars" id="stars"></div>
+        <div class="meteor"></div>
+        <div class="meteor" style="animation-delay: 2s"></div>
+        <div class="planet"></div>
+        <div class="logo-text">TEXEYE</div>
+      </div>
+      <div class="login-right">
+        <div class="login-form">
+          <h2 class="form-title">Access Control</h2>
+          <div class="input-group">
+            <label>Username</label>
+            <input type="text" id="username" placeholder="Enter username" />
+          </div>
+          <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Enter password" />
+          </div>
+          <div class="button-group">
+            <button class="btn" id="loginBtn">Sign In</button>
+          </div>
+          <div class="forgot-password">Forgot Password?</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPERATOR Dashboard -->
+    <div id="operatorDashboard" class="dashboard">
+      <div class="sidebar">
+        <div class="sidebar-header">
+          <h2>FACTORY</h2>
+          <div class="role">Operator</div>
+        </div>
+        <div class="sidebar-menu">
+          <div class="menu-item active" data-view="map">
+            <span>🗺️</span> Factory Map
+          </div>
+          <div class="menu-item" data-view="alerts"><span>🔔</span> Alerts</div>
+          <div class="menu-item" data-view="actions">
+            <span>⚡</span> Actions
+          </div>
+        </div>
+        <button class="logout-btn" id="logoutBtn1">Logout</button>
+      </div>
+
+      <div class="main-content">
+        <!-- Factory Map View -->
+        <div id="opMapView" class="view active">
+          <div class="header">
+            <h1>Factory Overview</h1>
+          </div>
+
+          <!-- Factory Status -->
+          <div class="card">
+            <h3>Factory Status</h3>
+            <div class="card-content">
+              <div style="margin-bottom: 10px">
+                ⚙️ All Systems:
+                <span id="systemStatus" style="color: #4caf50"
+                  >Operational</span
+                >
+              </div>
+              <div style="margin-bottom: 10px">
+                🏭 Active Looms:
+                <span id="activeLooms" style="color: #fff">0/0</span>
+              </div>
+              <div>
+                📊 Overall Efficiency:
+                <span id="overallEff" style="color: #fff">--%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Factory Map with Looms -->
+          <div class="factory-map">
+            <h3>🏭 Factory Floor Map - Click on Loom for Details</h3>
+            <div class="loom-grid">
+              <div class="loom-marker" data-loom="1">
+                <span class="status-dot operational"></span>
+                <h4>Loom 1</h4>
+                <div style="color: #90caf9; font-size: 12px">EHU Index</div>
+                <div class="ehu">--</div>
+                <!-- replace this line -->
+                <div class="status-text ok">Operational</div>
+              </div>
+
+              <div class="loom-marker" data-loom="2">
+                <span class="status-dot warning"></span>
+                <h4>Loom 2</h4>
+                <div style="color: #90caf9; font-size: 12px">EHU Index</div>
+                <div class="ehu">--</div>
+                <!-- replace this line -->
+                <div class="status-text warn">Attention Needed</div>
+              </div>
+
+              <div class="loom-marker" data-loom="3">
+                <span class="status-dot operational"></span>
+                <h4>Loom 3</h4>
+                <div style="color: #90caf9; font-size: 12px">EHU Index</div>
+                <div class="ehu">--</div>
+                <!-- replace this line -->
+                <div class="status-text ok">Operational</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alerts View -->
+        <div id="opAlertsView" class="view">
+          <div class="header">
+            <h1>System Alerts</h1>
+          </div>
+          <div class="alerts-section">
+            <h3>🔔 Active Notifications</h3>
+            <div class="alert-item warning">
+              <div>
+                <div class="alert-message">
+                  ⚠️ Loom 2 - Dust filter replacement required
+                </div>
+                <div class="alert-time">10:30 AM - System Alert</div>
+              </div>
+            </div>
+            <div class="alert-item info">
+              <div>
+                <div class="alert-message">
+                  ℹ️ Loom 1 - Scheduled maintenance in 2 days
+                </div>
+                <div class="alert-time">09:15 AM - Maintenance Schedule</div>
+              </div>
+            </div>
+            <div class="alert-item error">
+              <div>
+                <div class="alert-message">
+                  🚨 Loom 2 - Temperature spike detected
+                </div>
+                <div class="alert-time">08:45 AM - Critical Alert</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Corrective Actions View -->
+        <div id="opActionsView" class="view">
+          <div class="header">
+            <h1>Corrective Actions</h1>
+          </div>
+          <div class="card">
+            <h3>⚡ Actions to be Taken</h3>
+            <div id="actionsTodo"></div>
+          </div>
+
+          <div class="card" style="margin-top: 20px">
+            <h3>✅ Recently Completed Actions</h3>
+            <div id="actionsDone"></div>
+          </div>
+        </div>
+
+        <!-- Loom Details (opened from map) -->
+        <div id="opLoomDetailView" class="view">
+          <button class="back-button" id="opBackBtn">← Back to Map</button>
+          <div class="header">
+            <h1 id="opLoomTitle">Loom Details</h1>
+          </div>
+
+          <div class="grid-3">
+            <div class="overview-card">
+              <h3>EHU Index</h3>
+              <div class="value" id="opLoomEhu">92</div>
+              <div class="trend">Healthy Range</div>
+            </div>
+            <div class="overview-card">
+              <h3>Temperature</h3>
+              <div class="value" id="opLoomTemp">24°C</div>
+              <div class="trend">Normal</div>
+            </div>
+            <div class="overview-card">
+              <h3>Status</h3>
+              <div class="value" id="opLoomStatus" style="font-size: 20px">
+                ✓ Operational
+              </div>
+              <div class="trend">Running Smoothly</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>📊 Current Parameters</h3>
+            <div class="card-content">
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  margin-bottom: 15px;
+                  padding: 10px;
+                  background: rgba(100, 181, 246, 0.05);
+                  border-radius: 6px;
+                "
+              >
+                <span>Humidity:</span>
+                <span id="detHumidity" style="color: #fff; font-weight: bold"
+                  >65%</span
+                >
+              </div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  margin-bottom: 15px;
+                  padding: 10px;
+                  background: rgba(100, 181, 246, 0.05);
+                  border-radius: 6px;
+                "
+              >
+                <span>VOC Level:</span>
+                <span id="detVOC" style="color: #fff; font-weight: bold"
+                  >320 ppb</span
+                >
+              </div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  margin-bottom: 15px;
+                  padding: 10px;
+                  background: rgba(100, 181, 246, 0.05);
+                  border-radius: 6px;
+                "
+              >
+                <span>Dust Level:</span>
+                <span id="detDust" style="color: #fff; font-weight: bold"
+                  >45 µg/m³</span
+                >
+              </div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  padding: 10px;
+                  background: rgba(100, 181, 246, 0.05);
+                  border-radius: 6px;
+                "
+              >
+                <span>Temperature:</span>
+                <span id="detTemp" style="color: #fff; font-weight: bold"
+                  >--°C</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="alerts-section">
+            <h3>🔔 Loom-Specific Alerts</h3>
+            <div id="opLoomAlerts">
+              <!-- Dynamic alerts will appear here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAINTENANCE ENGINEER Dashboard -->
+    <div id="engineerDashboard" class="dashboard">
+      <div class="sidebar">
+        <div class="sidebar-header">
+          <h2>FACTORY</h2>
+          <div class="role">Maintenance Engineer</div>
+        </div>
+        <div class="sidebar-menu">
+          <div class="menu-item active" data-view="errors">
+            <span>⚠️</span> Error Logs
+          </div>
+          <div class="menu-item" data-view="actions">
+            <span>🔧</span> Actions Taken
+          </div>
+          <div class="menu-item" data-view="events">
+            <span>📜</span> Event Logs
+          </div>
+        </div>
+        <button class="logout-btn" id="logoutBtn2">Logout</button>
+      </div>
+      <div class="main-content">
+        <!-- Error Logs View -->
+        <div id="engErrorsView" class="view active">
+          <div class="header"><h1>Sensor & Firmware Errors</h1></div>
+          <div class="card">
+            <h3>🚨 Critical Errors</h3>
+            <div id="engCritical"></div>
+          </div>
+          <div class="card" style="margin-top: 20px">
+            <h3>⚠️ Warnings</h3>
+            <div id="engWarnings"></div>
+          </div>
+        </div>
+
+        <!-- Actions Taken View -->
+        <div id="engActionsView" class="view">
+          <div class="header"><h1>Corrective Actions</h1></div>
+          <div class="card">
+            <h3>✅ Completed Actions</h3>
+            <div id="engActionsDone"></div>
+          </div>
+          <div class="card" style="margin-top: 20px">
+            <h3>📝 Pending Actions</h3>
+            <div id="engActionsTodo"></div>
+          </div>
+        </div>
+
+        <!-- Event Logs View -->
+        <div id="engEventsView" class="view">
+          <div class="header"><h1>Event-Wise System Logs</h1></div>
+          <div class="card">
+            <h3>🕗 Recent Events</h3>
+            <div id="engEventTimeline"></div>
+          </div>
+        </div>
+      </div>
+      <!-- /main-content -->
+    </div>
+    <!-- /engineerDashboard -->
+
+    <!-- OWNER Dashboard (trimmed to Live Summary) -->
+    <div id="ownerDashboard" class="dashboard">
+      <div class="sidebar">
+        <div class="sidebar-header">
+          <h2>TEXEYE</h2>
+          <div class="role">Owner Dashboard</div>
+        </div>
+        <div class="sidebar-menu">
+          <div class="menu-item active" data-view="summary">
+            <span>📊</span> Live Summary
+          </div>
+        </div>
+        <button class="logout-btn" id="logoutBtn">Logout</button>
+      </div>
+      <div class="main-content">
+        <!-- Summary View with Live Data -->
+        <div id="ownSummaryView" class="view active">
+          <div class="header">
+            <h1>Executive Dashboard - Live Data</h1>
+            <div style="display: flex; align-items: center; gap: 10px">
+              <div class="live-dot"></div>
+              <span style="color: #4caf50; font-size: 14px; font-weight: normal"
+                >LIVE</span
+              >
+            </div>
+          </div>
+
+          <!-- Real-Time Feed Status -->
+          <div
+            style="
+              background: #151932;
+              border-radius: 12px;
+              padding: 20px;
+              margin-bottom: 20px;
+              border-left: 4px solid #2196f3;
+            "
+          >
+            <h3 style="color: #64b5f6; margin-bottom: 15px">
+              📡 Real-Time Data Feed
+            </h3>
+            <div class="grid-3">
+              <div
+                style="
+                  text-align: center;
+                  padding: 15px;
+                  background: rgba(100, 181, 246, 0.05);
+                  border-radius: 8px;
+                "
+              >
+                <div
+                  style="color: #90caf9; font-size: 12px; margin-bottom: 5px"
+                >
+                  PRODUCTION EVENTS
+                </div>
+                <div
+                  id="prodEventCount"
+                  style="color: #fff; font-size: 24px; font-weight: bold"
+                >
+                  0
+                </div>
+              </div>
+              <div
+                style="
+                  text-align: center;
+                  padding: 15px;
+                  background: rgba(100, 181, 246, 0.05);
+                  border-radius: 8px;
+                "
+              >
+                <div
+                  style="color: #90caf9; font-size: 12px; margin-bottom: 5px"
+                >
+                  DEFECT EVENTS
+                </div>
+                <div
+                  id="defectEventCount"
+                  style="color: #ff9800; font-size: 24px; font-weight: bold"
+                >
+                  0
+                </div>
+              </div>
+              <div
+                style="
+                  text-align: center;
+                  padding: 15px;
+                  background: rgba(100, 181, 246, 0.05);
+                  border-radius: 8px;
+                "
+              >
+                <div
+                  style="color: #90caf9; font-size: 12px; margin-bottom: 5px"
+                >
+                  LAST UPDATE
+                </div>
+                <div
+                  id="lastUpdateTime"
+                  style="color: #fff; font-size: 14px; font-weight: bold"
+                >
+                  --:--:--
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Static Overview Cards -->
+          <div class="overview-grid">
+            <div class="overview-card">
+              <h3>Total Cities</h3>
+              <div class="value">3</div>
+              <div class="trend">Mumbai, Delhi, Bangalore</div>
+            </div>
+            <div class="overview-card">
+              <h3>Total Looms</h3>
+              <div class="value">3</div>
+              <div class="trend">Active Monitoring</div>
+            </div>
+            <div class="overview-card">
+              <h3>Total Production</h3>
+              <div class="value">0</div>
+              <div class="trend">Meters Tracked</div>
+            </div>
+            <div class="overview-card">
+              <h3>Defect Rate</h3>
+              <div class="value">0%</div>
+              <div class="trend">Quality Index</div>
+            </div>
+            <div class="overview-card">
+              <h3>Fleet Efficiency</h3>
+              <div class="value">0%</div>
+              <div class="trend">Overall Uptime</div>
+            </div>
+            <div class="overview-card">
+              <h3>Active Looms</h3>
+              <div class="value">0/3</div>
+              <div class="trend">Operational Status</div>
+            </div>
+          </div>
+
+          <!-- Live Charts -->
+          <div class="grid-2">
+            <div class="chart-card" id="quickProdChart">
+              <h3>📊 Production by City (Live)</h3>
+              <div class="chart-bars">
+                <div class="bar-container">
+                  <div class="chart-bar" style="height: 10%"></div>
+                  <div class="bar-label">Mumbai<br />0m</div>
+                </div>
+                <div class="bar-container">
+                  <div class="chart-bar" style="height: 10%"></div>
+                  <div class="bar-label">Delhi<br />0m</div>
+                </div>
+                <div class="bar-container">
+                  <div class="chart-bar" style="height: 10%"></div>
+                  <div class="bar-label">Bangalore<br />0m</div>
+                </div>
+              </div>
+              <div
+                style="
+                  text-align: center;
+                  margin-top: 15px;
+                  color: #90caf9;
+                  font-size: 12px;
+                "
+              >
+                Updates every 2 seconds
+              </div>
+            </div>
+
+            <div class="chart-card" id="quickDefectChart">
+              <h3>⚠️ Defects by City (Live)</h3>
+              <div class="chart-bars">
+                <div class="bar-container">
+                  <div
+                    class="chart-bar"
+                    style="
+                      height: 10%;
+                      background: linear-gradient(135deg, #f44336, #e57373);
+                    "
+                  ></div>
+                  <div class="bar-label">Mumbai<br />0</div>
+                </div>
+                <div class="bar-container">
+                  <div
+                    class="chart-bar"
+                    style="
+                      height: 10%;
+                      background: linear-gradient(135deg, #f44336, #e57373);
+                    "
+                  ></div>
+                  <div class="bar-label">Delhi<br />0</div>
+                </div>
+                <div class="bar-container">
+                  <div
+                    class="chart-bar"
+                    style="
+                      height: 10%;
+                      background: linear-gradient(135deg, #f44336, #e57373);
+                    "
+                  ></div>
+                  <div class="bar-label">Bangalore<br />0</div>
+                </div>
+              </div>
+              <div
+                style="
+                  text-align: center;
+                  margin-top: 15px;
+                  color: #90caf9;
+                  font-size: 12px;
+                "
+              >
+                Updates every 2 seconds
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ---------- Credentials ----------
+      const users = {
+        engineer: { password: "eng123", dashboard: "engineerDashboard" },
+        owner: { password: "own123", dashboard: "ownerDashboard" },
+        operator: { password: "opr123", dashboard: "operatorDashboard" },
+      };
+
+      // ---------- Auth helpers ----------
+      function login() {
+        const username = document
+          .getElementById("username")
+          .value.trim()
+          .toLowerCase();
+        const password = document.getElementById("password").value;
+
+        if (!username || !password) {
+          alert("Please enter username and password");
+          return;
+        }
+
+        const user = users[username];
+        if (user && user.password === password) {
+          document.getElementById("loginScreen").style.display = "none";
+          document.getElementById(user.dashboard).classList.add("active");
+        } else {
+          alert("Invalid username or password");
+        }
+      }
+
+      function logout() {
+        ["engineerDashboard", "ownerDashboard", "operatorDashboard"].forEach(
+          (id) => {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove("active");
+          }
+        );
+
+        const loginScreen = document.getElementById("loginScreen");
+        if (loginScreen) loginScreen.style.display = "flex";
+
+        const u = document.getElementById("username");
+        const p = document.getElementById("password");
+        if (u) u.value = "";
+        if (p) p.value = "";
+      }
+
+      // ---------- Operator Functions ----------
+      function showOperatorView(view) {
+        document
+          .querySelectorAll("#operatorDashboard .view")
+          .forEach((v) => v.classList.remove("active"));
+        document
+          .querySelectorAll("#operatorDashboard .menu-item")
+          .forEach((m) => m.classList.remove("active"));
+
+        if (view === "map") {
+          const v = document.getElementById("opMapView");
+          if (v) v.classList.add("active");
+          const m = document.querySelector(
+            '#operatorDashboard .menu-item[data-view="map"]'
+          );
+          if (m) m.classList.add("active");
+        } else if (view === "alerts") {
+          const v = document.getElementById("opAlertsView");
+          if (v) v.classList.add("active");
+          const m = document.querySelector(
+            '#operatorDashboard .menu-item[data-view="alerts"]'
+          );
+          if (m) m.classList.add("active");
+        } else if (view === "actions") {
+          const v = document.getElementById("opActionsView");
+          if (v) v.classList.add("active");
+          const m = document.querySelector(
+            '#operatorDashboard .menu-item[data-view="actions"]'
+          );
+          if (m) m.classList.add("active");
+        }
+      }
+
+      // === LIVE Loom detail (updated to show Temperature instead of Vibration) ===
+      function showLoomDetail(loomNum) {
+        try {
+          window.__currentDetailLoom = loomNum;
+        } catch (e) {}
+
+        const d =
+          window.__LIVE && window.__LIVE.looms && window.__LIVE.looms[loomNum]
+            ? window.__LIVE.looms[loomNum]
+            : {};
+
+        // Header tiles
+        document.getElementById(
+          "opLoomTitle"
+        ).textContent = `Loom ${loomNum} Details`;
+        document.getElementById("opLoomEhu").textContent =
+          typeof d.ehu === "number" ? d.ehu : "--";
+        document.getElementById("opLoomTemp").textContent =
+          typeof d.temp_C === "number" ? `${Math.round(d.temp_C)}°C` : "--";
+        document.getElementById("opLoomStatus").textContent =
+          d.status || d.phase || "Unknown";
+
+        // Current parameters
+        const humidity =
+          typeof d.humidity_pct === "number"
+            ? `${Math.round(d.humidity_pct)}%`
+            : "--";
+        const voc =
+          typeof d.voc_ppb === "number" ? `${Math.round(d.voc_ppb)} ppb` : "--";
+        const dust =
+          typeof d.dust_ug_m3 === "number"
+            ? `${Math.round(d.dust_ug_m3)} µg/m³`
+            : "--";
+        const tempStr =
+          typeof d.temp_C === "number" ? `${Math.round(d.temp_C)}°C` : "--";
+
+        const card = document.querySelector("#opLoomDetailView .card-content");
+        if (card) {
+          if (!card.querySelector("#detHumidity")) {
+            card.innerHTML = `
+        <div role="row" style="display:flex;justify-content:space-between;margin-bottom:15px;padding:10px;background:rgba(100,181,246,.05);border-radius:6px">
+          <span>Humidity:</span><span id="detHumidity" style="color:#fff;font-weight:bold">${humidity}</span>
+        </div>
+        <div role="row" style="display:flex;justify-content:space-between;margin-bottom:15px;padding:10px;background:rgba(100,181,246,.05);border-radius:6px">
+          <span>VOC Level:</span><span id="detVOC" style="color:#fff;font-weight:bold">${voc}</span>
+        </div>
+        <div role="row" style="display:flex;justify-content:space-between;margin-bottom:15px;padding:10px;background:rgba(100,181,246,.05);border-radius:6px">
+          <span>Dust Level:</span><span id="detDust" style="color:#fff;font-weight:bold">${dust}</span>
+        </div>
+        <div role="row" style="display:flex;justify-content:space-between;padding:10px;background:rgba(100,181,246,.05);border-radius:6px">
+          <span>Temperature:</span><span id="detTemp" style="color:#fff;font-weight:bold">${tempStr}</span>
+        </div>`;
+          } else {
+            card.querySelector("#detHumidity").textContent = humidity;
+            card.querySelector("#detVOC").textContent = voc;
+            card.querySelector("#detDust").textContent = dust;
+            const tEl = card.querySelector("#detTemp");
+            if (tEl) tEl.textContent = tempStr;
+          }
+        }
+
+        // Loom-specific alerts
+        const alertsDiv = document.getElementById("opLoomAlerts");
+        if (alertsDiv) {
+          const list =
+            window.__LIVE &&
+            window.__LIVE.alertsByLoom &&
+            window.__LIVE.alertsByLoom[loomNum]
+              ? window.__LIVE.alertsByLoom[loomNum]
+              : [];
+          const arr = list.slice(-5);
+          alertsDiv.innerHTML = arr
+            .map((a) => {
+              const level = a.level || "info";
+              const msg = a.message || "—";
+              const t = a.time || "";
+              return `<div class="alert-item ${level}">
+                <div>
+                  <div class="alert-message">${msg}</div>
+                  <div class="alert-time">${t}</div>
+                </div>
+              </div>`;
+            })
+            .join("");
+        }
+
+        // View switch (styles unchanged)
+        document.getElementById("opMapView").classList.remove("active");
+        document.getElementById("opLoomDetailView").classList.add("active");
+      }
+
+      function backToMap() {
+        document.getElementById("opLoomDetailView").classList.remove("active");
+        document.getElementById("opMapView").classList.add("active");
+      }
+
+      // ---------- Engineer Functions ----------
+      function showEngineerView(view) {
+        document
+          .querySelectorAll("#engineerDashboard .view")
+          .forEach((v) => v.classList.remove("active"));
+        document
+          .querySelectorAll("#engineerDashboard .menu-item")
+          .forEach((m) => m.classList.remove("active"));
+
+        if (view === "errors") {
+          const v = document.getElementById("engErrorsView");
+          if (v) v.classList.add("active");
+          const m = document.querySelector(
+            '#engineerDashboard .menu-item[data-view="errors"]'
+          );
+          if (m) m.classList.add("active");
+        } else if (view === "actions") {
+          const v = document.getElementById("engActionsView");
+          if (v) v.classList.add("active");
+          const m = document.querySelector(
+            '#engineerDashboard .menu-item[data-view="actions"]'
+          );
+          if (m) m.classList.add("active");
+        } else if (view === "events") {
+          const v = document.getElementById("engEventsView");
+          if (v) v.classList.add("active");
+          const m = document.querySelector(
+            '#engineerDashboard .menu-item[data-view="events"]'
+          );
+          if (m) m.classList.add("active");
+        }
+      }
+
+      // ---------- Owner Functions ----------
+      function showOwnerView(view) {
+        document
+          .querySelectorAll("#ownerDashboard .view")
+          .forEach((v) => v.classList.remove("active"));
+        document
+          .querySelectorAll("#ownerDashboard .menu-item")
+          .forEach((m) => m.classList.remove("active"));
+
+        if (view === "summary") {
+          const v = document.getElementById("ownSummaryView");
+          if (v) v.classList.add("active");
+          const m = document.querySelector(
+            '#ownerDashboard .menu-item[data-view="summary"]'
+          );
+          if (m) m.classList.add("active");
+        } else if (view === "production") {
+          const v = document.getElementById("ownProductionView");
+          if (v) v.classList.add("active");
+          const m = document.querySelector(
+            '#ownerDashboard .menu-item[data-view="production"]'
+          );
+          if (m) m.classList.add("active");
+        } else if (view === "defects") {
+          const v = document.getElementById("ownDefectsView");
+          if (v) v.classList.add("active");
+          const m = document.querySelector(
+            '#ownerDashboard .menu-item[data-view="defects"]'
+          );
+          if (m) m.classList.add("active");
+        } else if (view === "reports") {
+          const v = document.getElementById("ownReportsView");
+          if (v) v.classList.add("active");
+          const m = document.querySelector(
+            '#ownerDashboard .menu-item[data-view="reports"]'
+          );
+          if (m) m.classList.add("active");
+        }
+      }
+
+      function showFactoryProduction(city) {
+        const detail = document.getElementById("factoryProductionDetail");
+        const cityName = document.getElementById("selectedCityName");
+
+        cityName.textContent = `${
+          city.charAt(0).toUpperCase() + city.slice(1)
+        } Factory Production`;
+        detail.classList.remove("hidden");
+
+        // Update active button
+        document
+          .querySelectorAll("[data-city]")
+          .forEach((btn) => btn.classList.remove("primary"));
+        document
+          .querySelector(`[data-city="${city}"]`)
+          .classList.add("primary");
+      }
+
+      function showFactoryDefects(city) {
+        const detail = document.getElementById("factoryDefectDetail");
+        const cityName = document.getElementById("selectedDefectCityName");
+
+        cityName.textContent = `${
+          city.charAt(0).toUpperCase() + city.slice(1)
+        } Factory Defects`;
+        detail.classList.remove("hidden");
+
+        // Update active button
+        document
+          .querySelectorAll("[data-defect-city]")
+          .forEach((btn) => btn.classList.remove("primary"));
+        document
+          .querySelector(`[data-defect-city="${city}"]`)
+          .classList.add("primary");
+      }
+
+      // ---------- Stars background ----------
+      function createStars() {
+        const starsContainer = document.getElementById("stars");
+        if (!starsContainer) return;
+        for (let i = 0; i < 100; i++) {
+          const star = document.createElement("div");
+          star.className = "star";
+          star.style.left = Math.random() * 100 + "%";
+          star.style.top = Math.random() * 100 + "%";
+          star.style.animationDelay = Math.random() * 3 + "s";
+          starsContainer.appendChild(star);
+        }
+      }
+
+      // ---------- Wire up on load ----------
+      document.addEventListener("DOMContentLoaded", () => {
+        createStars();
+
+        // Login
+        document.getElementById("loginBtn")?.addEventListener("click", login);
+        document
+          .getElementById("password")
+          ?.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") login();
+          });
+
+        // Logout buttons
+        document.getElementById("logoutBtn")?.addEventListener("click", logout);
+        document
+          .getElementById("logoutBtn1")
+          ?.addEventListener("click", logout);
+        document
+          .getElementById("logoutBtn2")
+          ?.addEventListener("click", logout);
+        document
+          .getElementById("logoutBtn3")
+          ?.addEventListener("click", logout);
+
+        // Operator menu
+        document
+          .querySelectorAll("#operatorDashboard .menu-item")
+          .forEach((item) => {
+            item.addEventListener("click", () => {
+              const view = item.getAttribute("data-view");
+              showOperatorView(view);
+            });
+          });
+
+        // Operator loom markers
+        document.querySelectorAll(".loom-marker").forEach((marker) => {
+          marker.addEventListener("click", () => {
+            const loomNum = marker.getAttribute("data-loom");
+            showLoomDetail(parseInt(loomNum));
+          });
+        });
+
+        // Operator back button
+        document
+          .getElementById("opBackBtn")
+          ?.addEventListener("click", backToMap);
+
+        // Engineer menu
+        document
+          .querySelectorAll("#engineerDashboard .menu-item")
+          .forEach((item) => {
+            item.addEventListener("click", () => {
+              const view = item.getAttribute("data-view");
+              showEngineerView(view);
+            });
+          });
+
+        // Owner menu
+        document
+          .querySelectorAll("#ownerDashboard .menu-item")
+          .forEach((item) => {
+            item.addEventListener("click", () => {
+              const view = item.getAttribute("data-view");
+              showOwnerView(view);
+            });
+          });
+
+        // Owner quick charts - click to go to detailed view
+        document
+          .getElementById("quickProdChart")
+          ?.addEventListener("click", () => {
+            showOwnerView("production");
+          });
+
+        document
+          .getElementById("quickDefectChart")
+          ?.addEventListener("click", () => {
+            showOwnerView("defects");
+          });
+
+        // Production city buttons
+        document.querySelectorAll("[data-city]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const city = btn.getAttribute("data-city");
+            showFactoryProduction(city);
+          });
+        });
+
+        // Defect city buttons
+        document.querySelectorAll("[data-defect-city]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const city = btn.getAttribute("data-defect-city");
+            showFactoryDefects(city);
+          });
+        });
+
+        // Production/Defect back buttons
+        document
+          .getElementById("ownProdBackBtn")
+          ?.addEventListener("click", () => {
+            showOwnerView("summary");
+          });
+
+        document
+          .getElementById("ownDefBackBtn")
+          ?.addEventListener("click", () => {
+            showOwnerView("summary");
+          });
+
+        // Generate Report button
+        document
+          .getElementById("generateReportBtn")
+          ?.addEventListener("click", () => {
+            const reportType = document.getElementById("reportType").value;
+            alert(
+              `Generating ${reportType}...\n\nYour report will be ready for download in a few moments.`
+            );
+          });
+      });
+
+      // === LIVE DATA WIRING (WebSocket → UI) =========================
+      (function () {
+        const WS_URL =
+          location.protocol === "file:" ||
+          location.hostname === "" ||
+          location.hostname === "localhost" ||
+          location.hostname === "127.0.0.1"
+            ? "ws://127.0.0.1:8765"
+            : `ws://${location.hostname}:8765`;
+
+        window.__LIVE = {
+          looms: { 1: {}, 2: {}, 3: {} },
+          alerts: [],
+          alertsByLoom: { 1: [], 2: [], 3: [] },
+          totalLooms: 3,
+        };
+
+        let ws;
+        function connectWS() {
+          try {
+            ws = new WebSocket(WS_URL);
+            ws.onopen = () => console.log("[WS] connected", WS_URL);
+            ws.onclose = () => {
+              console.warn("[WS] closed, retrying…");
+              setTimeout(connectWS, 1500);
+            };
+            ws.onerror = (e) => console.warn("[WS] error", e);
+            ws.onmessage = (ev) => {
+              try {
+                const m = JSON.parse(ev.data);
+                handleMessage(m);
+              } catch (err) {
+                console.error("bad json", err);
+              }
+            };
+          } catch (e) {
+            console.error("ws init failed", e);
+            setTimeout(connectWS, 1500);
+          }
+        }
+        connectWS();
+        let __currentDetailLoom = null;
+        const __detailView = document.getElementById("opLoomDetailView");
+        // 1-second soft refresh so UI stays in sync even if no new messages
+        setInterval(() => {
+          try {
+            renderMap();
+            renderAlertsList();
+            if (
+              __detailView &&
+              __detailView.classList.contains("active") &&
+              __currentDetailLoom
+            ) {
+              showLoomDetail(__currentDetailLoom);
+            }
+          } catch (e) {}
+        }, 1000);
+
+        function parseLoomNumber(deviceId) {
+          if (!deviceId) return null;
+          const m = String(deviceId).match(/(\d{1,2})/);
+          return m ? parseInt(m[1], 10) : null;
+        }
+
+        function handleMessage(msg) {
+          // Heuristic: if proxy didn't add _topic, infer from fields
+          const topic = msg._topic || "";
+
+          const did = msg.device_id || msg.deviceId;
+          const ln = parseLoomNumber(did);
+          if (!ln || !(ln in __LIVE.looms)) return;
+
+          // If telemetry: merge live stats
+          if (
+            /\/telemetry$/.test(topic) ||
+            "temp_C" in msg ||
+            "humidity_pct" in msg ||
+            "ehu_score" in msg ||
+            "voc_ppb" in msg
+          ) {
+            const d = __LIVE.looms[ln];
+            d.device_id = did;
+            d.temp_C = firstNum(msg.temp_C, msg.temperature_mcu_C);
+            d.humidity_pct = firstNum(msg.humidity_pct);
+            d.dust_ug_m3 = firstNum(msg.dust_ug_m3, msg.pm25);
+            d.voc_ppb = firstNum(msg.voc_ppb);
+            d.ehu = firstNum(msg.ehu_score, msg.ehu, msg.ehi);
+            d.status = msg.status || d.status || "Healthy";
+            d.phase = msg.phase || d.phase;
+            d.timestamp = msg.timestamp || d.timestamp;
+            renderMap();
+            try {
+              inferActionsFromTelemetry(ln, d);
+            } catch (e) {}
+            try {
+              if (
+                __detailView &&
+                __detailView.classList.contains("active") &&
+                __currentDetailLoom === ln
+              ) {
+                showLoomDetail(ln);
+              }
+            } catch (e) {}
+          } else if (
+            /\/events\//.test(topic) ||
+            msg.scenario ||
+            "defect_type" in msg ||
+            "stall_stage" in msg ||
+            "defects_per_1000m" in msg
+          ) {
+            // Simplified event routing to operator alerts
+            const scenario = (msg.scenario || "").toLowerCase();
+            const time = msg.timestamp || "";
+            if (scenario === "defect_detection") {
+              const sev = (msg.defect_severity || "").toLowerCase();
+              const conf =
+                msg.defect_confidence_pct != null
+                  ? `${Math.round(msg.defect_confidence_pct)}%`
+                  : "";
+              const txt = msg.defect_type
+                ? `DEFECT: ${msg.defect_type} ${conf}`
+                : "DEFECT DETECTED";
+              pushAlert(ln, txt, time, sevToLevel(sev));
+            } else if (scenario === "firmware_stall") {
+              const stage = msg.stall_stage || msg.phase || "STALL";
+              pushAlert(ln, `Firmware ${stage}`, time, "error");
+            } else if (scenario === "supply_shortage") {
+              const item = msg.consumable_type || "Supply";
+              const pct =
+                msg.yarn_level_pct != null ? `${msg.yarn_level_pct}%` : "";
+              pushAlert(ln, `Low ${item} ${pct}`, time, "warning");
+            } else if (scenario === "production_quality") {
+              const dq = msg.defects_per_1000m;
+              if (dq != null && dq > 0) {
+                pushAlert(ln, `Quality drift: ${dq}/1000m`, time, "warning");
+              }
+            }
+            renderAlertsList(); // operator → Alerts view
+            try {
+              inferActionsFromEvent(ln, msg);
+            } catch (e) {}
+            try {
+              renderActions();
+            } catch (e) {}
+          }
+        }
+
+        function firstNum(...xs) {
+          for (const x of xs) {
+            if (x === 0 || (typeof x === "number" && !Number.isNaN(x)))
+              return x;
+          }
+          return undefined;
+        }
+
+        function sevToLevel(sev) {
+          if (!sev) return "warning";
+          if (/crit|high/.test(sev)) return "error";
+          if (/low|minor/.test(sev)) return "info";
+          return "warning";
+        }
+
+        function pushAlert(loomNum, message, time, level) {
+          const obj = { loom: loomNum, message, time, level };
+          __LIVE.alerts.push(obj);
+          __LIVE.alertsByLoom[loomNum].push(obj);
+          if (__LIVE.alerts.length > 100) __LIVE.alerts.shift();
+          if (__LIVE.alertsByLoom[loomNum].length > 50)
+            __LIVE.alertsByLoom[loomNum].shift();
+        }
+
+        // helper (keep once globally; adjust thresholds/text if you like)
+        function ehuToStatus(ehu) {
+          if (typeof ehu !== "number") return { text: "—", cls: "warn" };
+          if (ehu >= 90) return { text: "Operational", cls: "ok" };
+          if (ehu >= 80) return { text: "Attention Needed", cls: "warn" };
+          return { text: "Critical", cls: "crit" };
+        }
+
+        function renderMap() {
+          const total = __LIVE.totalLooms;
+          let active = 0,
+            ehuSum = 0,
+            ehuCount = 0;
+
+          for (const [k, d] of Object.entries(__LIVE.looms)) {
+            const statusStr = (d.status || d.phase || "Healthy").toLowerCase();
+            if (!["down", "error", "halted"].includes(statusStr)) active += 1;
+            if (typeof d.ehu === "number") {
+              ehuSum += d.ehu;
+              ehuCount++;
+            }
+
+            const el = document.querySelector(`.loom-marker[data-loom="${k}"]`);
+            if (!el) continue;
+
+            // EHU number
+            const ehuEl = el.querySelector(".ehu");
+            if (ehuEl)
+              ehuEl.textContent = typeof d.ehu === "number" ? d.ehu : "--";
+
+            // Compute final state from EHU (override if device says DOWN)
+            const base = ehuToStatus(d.ehu);
+            let final = base;
+            if (/down|halt|error|fail|fault/.test(statusStr)) {
+              final = { text: "Down", cls: "crit" };
+            }
+
+            // 1) status label (text + color class)
+            const lbl = el.querySelector(".status-text");
+            if (lbl) {
+              lbl.textContent = final.text;
+              lbl.classList.remove("ok", "warn", "crit");
+              lbl.classList.add(final.cls);
+            }
+
+            // 2) status dot (mirror the same final state)
+            const dot = el.querySelector(".status-dot");
+            if (dot) {
+              dot.classList.remove("operational", "warning", "critical");
+              if (final.cls === "ok") dot.classList.add("operational");
+              else if (final.cls === "warn") dot.classList.add("warning");
+              else dot.classList.add("critical");
+            }
+          }
+
+          // top KPIs
+          const act = document.getElementById("activeLooms");
+          if (act) act.textContent = `${active}/${total}`;
+
+          const eff = document.getElementById("overallEff");
+          const avgEhu = ehuCount ? Math.round(ehuSum / ehuCount) : null;
+          if (eff) eff.textContent = avgEhu != null ? `${avgEhu}%` : "--%";
+
+          const sys = document.getElementById("systemStatus");
+          if (sys) {
+            if (active === total) {
+              sys.textContent = "Operational";
+              sys.style.color = "#4caf50";
+            } else if (active > 0) {
+              sys.textContent = "Partial";
+              sys.style.color = "#ff9800";
+            } else {
+              sys.textContent = "Down";
+              sys.style.color = "#f44336";
+            }
+          }
+        }
+
+        function renderAlertsList() {
+          // Fill operator "System Alerts" view using last 8 alerts
+          const cont = document.querySelector("#opAlertsView .alerts-section");
+          if (!cont) return;
+          const existingH3 = cont.querySelector("h3");
+          cont.innerHTML = "";
+          if (existingH3) cont.appendChild(existingH3);
+
+          const last = __LIVE.alerts.slice(-8);
+          for (const a of last) {
+            const div = document.createElement("div");
+            div.className = `alert-item ${a.level || "info"}`;
+            div.innerHTML = `<div><div class="alert-message">Loom ${a.loom} — ${
+              a.message
+            }</div><div class="alert-time">${a.time || ""} - Live</div></div>`;
+            cont.appendChild(div);
+          }
+        }
+
+        // Initial render placeholders
+        renderMap();
+        try {
+          renderActions();
+        } catch (e) {}
+      })();
+      // === /LIVE DATA ==============================================
+
+      // ===== Actions inference & rendering (Operator → Actions) ==================
+      if (!window.__LIVE.actions) {
+        window.__LIVE.actions = { todo: [], done: [] };
+      }
+
+      function addTodoAction(key, title, desc, priority) {
+        const A = window.__LIVE.actions;
+        if (
+          A.todo.find((x) => x.key === key) ||
+          A.done.find((x) => x.key === key)
+        )
+          return;
+        A.todo.push({
+          key,
+          title,
+          desc,
+          priority: priority || "Medium",
+          time: new Date().toISOString(),
+        });
+        if (A.todo.length > 8) A.todo.shift();
+        renderActions();
+      }
+
+      function inferActionsFromTelemetry(loomNum, d) {
+        if (typeof d.dust_ug_m3 === "number" && d.dust_ug_m3 > 45) {
+          addTodoAction(
+            `dust_${loomNum}`,
+            `🔧 Replace Dust Filter - Loom ${loomNum}`,
+            `Priority: High | Dust: ${Math.round(
+              d.dust_ug_m3
+            )} µg/m³ | Estimated Time: 30 minutes`,
+            "High"
+          );
+        }
+        if (typeof d.temp_C === "number" && d.temp_C > 35) {
+          addTodoAction(
+            `temp_${loomNum}`,
+            `🔍 Inspect Temperature Sensors - Loom ${loomNum}`,
+            `Priority: Medium | Temp: ${Math.round(
+              d.temp_C
+            )}°C | Requires: Technician`,
+            "Medium"
+          );
+        }
+        if (typeof d.voc_ppb === "number" && d.voc_ppb > 300) {
+          addTodoAction(
+            `voc_${loomNum}`,
+            `🌀 Improve Ventilation - Loom ${loomNum}`,
+            `Priority: Medium | VOC: ${Math.round(
+              d.voc_ppb
+            )} ppb | Check exhaust/ducts`,
+            "Medium"
+          );
+        }
+      }
+
+      function inferActionsFromEvent(loomNum, msg) {
+        const scen = (msg.scenario || "").toLowerCase();
+        if (scen === "defect_detection") {
+          const type = msg.defect_type || "Fabric defect";
+          addTodoAction(
+            `defect_${loomNum}_${type}`,
+            `🧵 Inspect Fabric Path - Loom ${loomNum}`,
+            `Priority: High | ${type} | Confidence: ${
+              msg.defect_confidence_pct || ""
+            }%`,
+            "High"
+          );
+        } else if (scen === "firmware_stall") {
+          addTodoAction(
+            `stall_${loomNum}`,
+            `🖥️ Controller Reset/Diag - Loom ${loomNum}`,
+            `Priority: High | ${msg.stall_stage || msg.phase || "STALL"}`,
+            "High"
+          );
+        }
+      }
+
+      function renderActions() {
+        const todoEl = document.getElementById("actionsTodo");
+        const doneEl = document.getElementById("actionsDone");
+        const A = window.__LIVE.actions;
+
+        if (todoEl) {
+          todoEl.innerHTML = A.todo
+            .map(
+              (a, i) => `
+        <div class="action-item" data-key="${a.key}">
+          <div class="action-title">${a.title}</div>
+          <div class="action-desc">Priority: ${a.priority} | Raised: ${new Date(
+                a.time
+              ).toLocaleTimeString()}</div>
+          <button class="action-btn" style="margin-top:10px" data-action="complete">Mark as Complete</button>
+        </div>`
+            )
+            .join("");
+        }
+        if (doneEl) {
+          doneEl.innerHTML = A.done
+            .slice(-6)
+            .reverse()
+            .map(
+              (a) => `
+        <div style="color:#90caf9;padding:15px;background:rgba(76,175,80,.05);border-radius:6px;margin-bottom:10px">
+          <div style="color:#4caf50;font-weight:bold">✓ ${a.title}</div>
+          <div style="font-size:12px;margin-top:5px">Completed by: Operator | Time: ${new Date(
+            a.doneTime
+          ).toLocaleTimeString()}</div>
+        </div>`
+            )
+            .join("");
+        }
+      }
+
+      document.addEventListener("click", (ev) => {
+        const btn = ev.target.closest('button[data-action="complete"]');
+        if (!btn) return;
+        const wrap = btn.closest("[data-key]");
+        if (!wrap) return;
+        const key = wrap.getAttribute("data-key");
+        const A = window.__LIVE.actions;
+        const idx = A.todo.findIndex((x) => x.key === key);
+        if (idx >= 0) {
+          const item = A.todo.splice(idx, 1)[0];
+          item.doneTime = new Date().toISOString();
+          A.done.push(item);
+          if (A.done.length > 12) A.done.shift();
+          renderActions();
+        }
+      });
+      // ==========================================================================
+
+      // ===== Maintenance Engineer: Live Rendering =================================
+      if (!window.__LIVE.engineer) {
+        window.__LIVE.engineer = {
+          critical: [], // {time, loom, title, desc}
+          warnings: [], // same
+          actionsDone: [], // {title, desc, time}
+          actionsTodo: [], // {title, desc, time, key}
+          timeline: [], // {time, type, title, desc, loom, color}
+        };
+      }
+
+      function engPush(arrName, item, cap) {
+        const A = window.__LIVE.engineer[arrName];
+        A.push(item);
+        if (A.length > (cap || 50)) A.shift();
+      }
+
+      function renderEngineer() {
+        // Critical
+        const cEl = document.getElementById("engCritical");
+        if (cEl) {
+          cEl.innerHTML = window.__LIVE.engineer.critical
+            .slice()
+            .reverse()
+            .map(
+              (e) => `
+      <div class="log-item">
+        <div class="log-header">
+          <div class="log-type">${e.title}</div>
+          <div class="log-time">${e.time}</div>
+        </div>
+        <div class="log-desc"><b>Location:</b> Loom ${e.loom}<br>${
+                e.desc || ""
+              }</div>
+        <div style="margin-top:10px">
+          <button class="action-btn">View Details</button>
+          <button class="action-btn" style="background:#64b5f6;color:#0b1220;margin-left:10px">Log Action</button>
+        </div>
+      </div>
+    `
+            )
+            .join("");
+        }
+        // Warnings
+        const wEl = document.getElementById("engWarnings");
+        if (wEl) {
+          wEl.innerHTML = window.__LIVE.engineer.warnings
+            .slice()
+            .reverse()
+            .map(
+              (e) => `
+      <div class="log-item" style="border-left-color:#ff9800;background:rgba(255,152,0,.06)">
+        <div class="log-header">
+          <div class="log-type" style="color:#ff9800">${e.title}</div>
+          <div class="log-time">${e.time}</div>
+        </div>
+        <div class="log-desc"><b>Location:</b> Loom ${e.loom}<br>${
+                e.desc || ""
+              }</div>
+        <div style="margin-top:10px">
+          <button class="action-btn">View Details</button>
+          <button class="action-btn" style="background:#64b5f6;color:#0b1220;margin-left:10px">Log Action</button>
+        </div>
+      </div>
+    `
+            )
+            .join("");
+        }
+        // Actions
+        const ad = document.getElementById("engActionsDone");
+        if (ad) {
+          ad.innerHTML = window.__LIVE.engineer.actionsDone
+            .slice()
+            .reverse()
+            .map(
+              (a) => `
+      <div class="action-item">
+        <div class="action-title">${a.title}</div>
+        <div class="action-desc">${a.desc || ""}<br><b>Time:</b> ${a.time}</div>
+      </div>`
+            )
+            .join("");
+        }
+        const at = document.getElementById("engActionsTodo");
+        if (at) {
+          at.innerHTML = window.__LIVE.engineer.actionsTodo
+            .slice()
+            .reverse()
+            .map(
+              (a) => `
+      <div class="action-item" style="border-left-color:#ff9800;background:rgba(255,152,0,.06)">
+        <div class="action-title" style="color:#ff9800">${a.title}</div>
+        <div class="action-desc">${a.desc || ""}<br><b>Raised:</b> ${
+                a.time
+              }</div>
+      </div>`
+            )
+            .join("");
+        }
+        // Timeline
+        const tl = document.getElementById("engEventTimeline");
+        if (tl) {
+          tl.innerHTML = window.__LIVE.engineer.timeline
+            .slice()
+            .reverse()
+            .map(
+              (t) => `
+      <div class="log-item" style="background:#0f1626;border-left-color:${
+        t.color || "#64b5f6"
+      }">
+        <div class="log-header">
+          <div class="log-type" style="color:${t.color || "#64b5f6"}">${
+                t.title
+              }</div>
+          <div class="log-time">${t.time}</div>
+        </div>
+        <div class="log-desc">${t.desc || ""} ${
+                t.loom ? `(Loom ${t.loom})` : ""
+              }</div>
+      </div>`
+            )
+            .join("");
+        }
+      }
+
+      function tsToLocal(t) {
+        try {
+          return new Date(t).toLocaleString();
+        } catch (e) {
+          return t || "";
+        }
+      }
+
+      // Hook into incoming messages
+      const _origHandleMessage = handleMessage;
+      handleMessage = function (msg) {
+        _origHandleMessage(msg); // existing operator logic
+
+        const did = msg.device_id || msg.deviceId;
+        const m = String(did || "").match(/(\d{1,2})/);
+        const ln = m ? parseInt(m[1], 10) : null;
+        const time = tsToLocal(msg.timestamp || new Date().toISOString());
+
+        // Use explicit fields if present
+        const eventType = (msg.event_type || "").toLowerCase();
+        const severity = (msg.severity || "").toLowerCase();
+        const scen = (msg.scenario || "").toLowerCase();
+
+        // Classify
+        if (scen === "firmware_stall" || eventType === "firmware") {
+          engPush(
+            "critical",
+            {
+              time,
+              loom: ln || "—",
+              title: "FIRMWARE - Controller Stall",
+              desc:
+                msg.event_desc ||
+                msg.stall_stage ||
+                msg.phase ||
+                "Controller halt",
+            },
+            60
+          );
+          engPush(
+            "timeline",
+            {
+              time,
+              loom: ln || "—",
+              title: "❌ STALL",
+              desc: msg.event_desc || "Firmware stall detected",
+              color: "#ef4444",
+            },
+            120
+          );
+        }
+        if (scen === "defect_detection" || eventType === "defect") {
+          engPush(
+            "warnings",
+            {
+              time,
+              loom: ln || "—",
+              title: "QUALITY - Defect Detected",
+              desc: `${msg.defect_type || "Defect"} | Confidence: ${
+                msg.defect_confidence_pct || ""
+              }%`,
+            },
+            60
+          );
+          engPush(
+            "timeline",
+            {
+              time,
+              loom: ln || "—",
+              title: "🧵 DEFECT DETECTED",
+              desc: msg.defect_type || "Fabric defect",
+              color: "#ffd668",
+            },
+            120
+          );
+        }
+        // Telemetry-driven warnings
+        if (
+          "temp_C" in msg &&
+          typeof msg.temp_C === "number" &&
+          msg.temp_C > 35
+        ) {
+          engPush(
+            "warnings",
+            {
+              time,
+              loom: ln || "—",
+              title: "SENSOR WARNING - Temperature",
+              desc: `Temp ${Math.round(msg.temp_C)}°C exceeds 35°C`,
+            },
+            60
+          );
+        }
+        if (
+          "dust_ug_m3" in msg &&
+          typeof msg.dust_ug_m3 === "number" &&
+          msg.dust_ug_m3 > 45
+        ) {
+          engPush(
+            "warnings",
+            {
+              time,
+              loom: ln || "—",
+              title: "SENSOR WARNING - Dust",
+              desc: `Dust ${Math.round(msg.dust_ug_m3)} µg/m³ > 45`,
+            },
+            60
+          );
+        }
+        if (
+          "voc_ppb" in msg &&
+          typeof msg.voc_ppb === "number" &&
+          msg.voc_ppb > 300
+        ) {
+          engPush(
+            "warnings",
+            {
+              time,
+              loom: ln || "—",
+              title: "SENSOR WARNING - VOC",
+              desc: `VOC ${Math.round(msg.voc_ppb)} ppb > 300`,
+            },
+            60
+          );
+        }
+
+        // Actions (if dataset provides explicit fields)
+        if (
+          (msg.action_taken && msg.action_taken.trim()) ||
+          (msg.action_by && msg.action_time)
+        ) {
+          engPush(
+            "actionsDone",
+            {
+              time: tsToLocal(msg.action_time || time),
+              title: msg.action_title || "Maintenance Action",
+              desc: `${msg.action_taken || ""} ${
+                msg.action_by ? "<br><b>By:</b> " + msg.action_by : ""
+              }`,
+            },
+            60
+          );
+        }
+        if (String(msg.pending_action || "").toLowerCase() === "yes") {
+          engPush(
+            "actionsTodo",
+            {
+              time,
+              title: msg.pending_title || "Pending Action",
+              desc: msg.pending_desc || "",
+              key: msg.pending_key || null,
+            },
+            60
+          );
+        }
+
+        renderEngineer();
+      };
+
+      // Soft tick to refresh even with no new messages
+      try {
+        renderEngineer();
+      } catch (e) {}
+      setInterval(renderEngineer, 1500);
+      // =============================================================================
+
+      // === OWNER LIVE PATCH ==================================================
+      (function () {
+        // Only run on Owner role view when it exists
+        function ensureOwnerContainers() {
+          // Use the existing Owner summary view if present; otherwise fallback to owner's main-content
+          return (
+            document.getElementById("ownSummaryView") ||
+            document.querySelector("#ownerDashboard .main-content") ||
+            null
+          );
+        }
+
+        function buildOwnerOnce() {
+          const root = ensureOwnerContainers();
+          if (!root) return null;
+          if (root.__ownerBuilt) return root;
+          // If it's blank, create three kpi cards row + a simple list for per-loom
+          const block = document.createElement("div");
+          block.id = "ownerLiveBlock";
+          block.innerHTML = `
+      <div class="card" id="ownKPI" style="margin-bottom:20px">
+        <h3>Factory KPIs (Live)</h3>
+        <div id="ownKPIRow" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:12px">
+          <div class="card" style="padding:18px">
+            <div style="opacity:.8;font-size:12px">Total Output Today</div>
+            <div id="ownOut" style="font-size:28px;font-weight:700;margin-top:6px">--</div>
+          </div>
+          <div class="card" style="padding:18px">
+            <div style="opacity:.8;font-size:12px">Avg Quality (KPPM)</div>
+            <div id="ownQual" style="font-size:28px;font-weight:700;margin-top:6px">--</div>
+          </div>
+          <div class="card" style="padding:18px">
+            <div style="opacity:.8;font-size:12px">Overall Uptime</div>
+            <div id="ownUp" style="font-size:28px;font-weight:700;margin-top:6px">--</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Per-Loom Snapshot</h3>
+        <div id="ownLooms" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:12px"></div>
+      </div>`;
+          root.appendChild(block);
+          root.__ownerBuilt = true;
+          return root;
+        }
+
+        function fmt(n, suf = "") {
+          if (n == null || isNaN(n)) return "--";
+          return `${Math.round(n)}${suf}`;
+        }
+
+        function computeOwnerMetrics() {
+          const L =
+            window.__LIVE && window.__LIVE.looms ? window.__LIVE.looms : {};
+          const per = [];
+          let outTotal = 0,
+            qualSum = 0,
+            qualN = 0,
+            upSum = 0,
+            upN = 0;
+          for (const k of Object.keys(L)) {
+            const d = L[k] || {};
+            // accepted column names (any of these will work)
+            const meters =
+              d.roll_meters ??
+              d.production_meters ??
+              d.output_m ??
+              d.output_meters;
+            const kppm = d.quality_kppm ?? d.defects_per_1000m ?? d.kppm;
+            const uptime = d.runtime_pct ?? d.uptime_pct ?? d.availability_pct;
+            const ehu = d.ehu;
+            per.push({
+              loom: k,
+              ehu: ehu,
+              temp: d.temp_C,
+              meters,
+              kppm,
+              uptime,
+              status: d.status || d.phase || "—",
+            });
+            if (typeof meters === "number") outTotal += meters;
+            if (typeof kppm === "number") {
+              qualSum += kppm;
+              qualN++;
+            }
+            if (typeof uptime === "number") {
+              upSum += uptime;
+              upN++;
+            }
+          }
+          const kpis = {
+            output: outTotal, // assume CSV rows carry cumulative; this is current snapshot
+            quality: qualN ? qualSum / qualN : null,
+            uptime: upN ? upSum / upN : null,
+            per,
+          };
+          return kpis;
+        }
+
+        function renderOwner() {
+          const root = buildOwnerOnce();
+          if (!root) return;
+          const kpis = computeOwnerMetrics();
+          // KPIs
+          const outEl = document.getElementById("ownOut");
+          const qualEl = document.getElementById("ownQual");
+          const upEl = document.getElementById("ownUp");
+          if (outEl) outEl.textContent = fmt(kpis.output, " m");
+          if (qualEl)
+            qualEl.textContent =
+              kpis.quality == null
+                ? "--"
+                : Math.round(kpis.quality * 10) / 10 + " KPPM";
+          if (upEl)
+            upEl.textContent =
+              kpis.uptime == null ? "--" : Math.round(kpis.uptime) + "%";
+
+          // Per-loom cards
+          const grid = document.getElementById("ownLooms");
+          if (grid) {
+            grid.innerHTML = (kpis.per || [])
+              .map(
+                (p) => `
+        <div class="card" style="padding:16px">
+          <div style="font-weight:700;margin-bottom:6px">Loom ${p.loom}</div>
+          <div style="display:flex;justify-content:space-between;margin:6px 0"><span>EHU</span><span>${
+            typeof p.ehu === "number" ? p.ehu : "--"
+          }</span></div>
+          <div style="display:flex;justify-content:space-between;margin:6px 0"><span>Temp</span><span>${fmt(
+            p.temp,
+            "°C"
+          )}</span></div>
+          <div style="display:flex;justify-content:space-between;margin:6px 0"><span>Output</span><span>${fmt(
+            p.meters,
+            " m"
+          )}</span></div>
+          <div style="display:flex;justify-content:space-between;margin:6px 0"><span>Quality</span><span>${
+            p.kppm == null ? "--" : Math.round(p.kppm * 10) / 10 + " KPPM"
+          }</span></div>
+          <div style="display:flex;justify-content:space-between;margin:6px 0"><span>Uptime</span><span>${
+            p.uptime == null ? "--" : Math.round(p.uptime) + "%"
+          }</span></div>
+          <div style="display:flex;justify-content:space-between;margin-top:10px"><span>Status</span><span>${
+            p.status
+          }</span></div>
+        </div>
+      `
+              )
+              .join("");
+          }
+        }
+
+        // run every second and on load
+        try {
+          renderOwner();
+        } catch (e) {}
+        setInterval(() => {
+          try {
+            renderOwner();
+          } catch (e) {}
+        }, 1000);
+      })();
+      // === /OWNER LIVE PATCH ================================================
+    </script>
+
+    <script>
+      // === DATASET MAPPER FOR YOUR CSV HEADERS (index_live_v8 patch) =================
+      (function () {
+        // Ensure LIVE root
+        window.__LIVE = window.__LIVE || {
+          looms: {},
+          alerts: [],
+          alertsByLoom: {},
+        };
+
+        function loomNumFromDeviceId(device_id) {
+          if (!device_id) return null;
+          const m =
+            String(device_id).match(/(\d{1,2})$/) ||
+            String(device_id).match(/(\d{1,2})/);
+          return m ? parseInt(m[1], 10) : null;
+        }
+
+        // Normalize one incoming row (from your CSV via proxy)
+        function normalizeCSV(msg) {
+          const n = {};
+          // direct mappings from your provided header
+          n.device_id = msg.device_id || msg.deviceId;
+          n.timestamp = msg.timestamp || msg.time || msg.ts;
+          n.ehu = msg.ehu_score != null ? Number(msg.ehu_score) : undefined;
+          n.temp_C = msg.temp_C != null ? Number(msg.temp_C) : undefined;
+          n.humidity_pct =
+            msg.humidity_pct != null ? Number(msg.humidity_pct) : undefined;
+          n.dust_ug_m3 =
+            msg.dust_ug_m3 != null ? Number(msg.dust_ug_m3) : undefined;
+          n.voc_ppb = msg.voc_ppb != null ? Number(msg.voc_ppb) : undefined;
+          n.cam_status = msg.cam_status;
+          n.sensor_health = msg.sensor_health;
+          n.comm_status = msg.comm_status;
+          n.status = msg.status || msg.alert; // prefer status
+          n.scenario = msg.scenario;
+          // production/owner fields
+          n.meters_woven =
+            msg.meters_woven != null ? Number(msg.meters_woven) : undefined;
+          n.runtime_min =
+            msg.runtime_min != null ? Number(msg.runtime_min) : undefined;
+          n.first_quality_pct =
+            msg.first_quality_pct != null
+              ? Number(msg.first_quality_pct)
+              : undefined;
+          n.yield_target_pct =
+            msg.yield_target_pct != null
+              ? Number(msg.yield_target_pct)
+              : undefined;
+          n.defects_per_1000m =
+            msg.defects_per_1000m != null
+              ? Number(msg.defects_per_1000m)
+              : undefined;
+          // defect/event hints
+          n.defect_detected =
+            String(msg.defect_detected || "").toLowerCase() === "yes";
+          n.defect_type = msg.defect_type;
+          n.defect_severity = msg.defect_severity;
+          n.defect_confidence_pct =
+            msg.defect_confidence_pct != null
+              ? Number(msg.defect_confidence_pct)
+              : undefined;
+          // logistics -> actions
+          n.pending_action = undefined;
+          if (n.defect_detected) {
+            n.pending_action = "yes";
+            n.pending_title = `🧵 Inspect Fabric Path - ${n.device_id || ""}`;
+            n.pending_desc = `${n.defect_type || "defect"} | Severity: ${
+              n.defect_severity || ""
+            } | Confidence ${n.defect_confidence_pct || ""}%`;
+            n.pending_key = `defect_${n.device_id || ""}_${n.timestamp || ""}`;
+          }
+          return n;
+        }
+
+        // Merge normalized row into LIVE state
+        function applyToLive(n) {
+          const ln = loomNumFromDeviceId(n.device_id);
+          if (ln == null) return;
+          const L = window.__LIVE.looms;
+          L[ln] = Object.assign(L[ln] || {}, n);
+
+          // Alerts pipe used by Operator/Engineer
+          const alerts = window.__LIVE.alerts;
+          const by = (window.__LIVE.alertsByLoom =
+            window.__LIVE.alertsByLoom || {});
+          const list = (by[ln] = by[ln] || []);
+
+          // Create alerts from row
+          if (n.defect_detected) {
+            const a = {
+              loom: ln,
+              time: n.timestamp,
+              level: "warn",
+              message: `Defect: ${n.defect_type || "unknown"} (${
+                n.defect_severity || ""
+              }, ${n.defect_confidence_pct || ""}%)`,
+            };
+            alerts.push(a);
+            list.push(a);
+            if (alerts.length > 200) alerts.shift();
+            if (list.length > 40) list.shift();
+          }
+          if (typeof n.temp_C === "number" && n.temp_C > 35) {
+            const a = {
+              loom: ln,
+              time: n.timestamp,
+              level: "warn",
+              message: `High temperature ${Math.round(n.temp_C)}°C`,
+            };
+            alerts.push(a);
+            list.push(a);
+            if (alerts.length > 200) alerts.shift();
+            if (list.length > 40) list.shift();
+          }
+          if (typeof n.dust_ug_m3 === "number" && n.dust_ug_m3 > 45) {
+            const a = {
+              loom: ln,
+              time: n.timestamp,
+              level: "warn",
+              message: `High dust ${Math.round(n.dust_ug_m3)} µg/m³`,
+            };
+            alerts.push(a);
+            list.push(a);
+            if (alerts.length > 200) alerts.shift();
+            if (list.length > 40) list.shift();
+          }
+          if (typeof n.voc_ppb === "number" && n.voc_ppb > 300) {
+            const a = {
+              loom: ln,
+              time: n.timestamp,
+              level: "warn",
+              message: `High VOC ${Math.round(n.voc_ppb)} ppb`,
+            };
+            alerts.push(a);
+            list.push(a);
+            if (alerts.length > 200) alerts.shift();
+            if (list.length > 40) list.shift();
+          }
+        }
+
+        // Hook into existing handleMessage or define it
+        const _prevHandle = window.handleMessage;
+        window.handleMessage = function (msg) {
+          try {
+            const n = normalizeCSV(msg);
+            applyToLive(n);
+          } catch (e) {
+            /*ignore*/
+          }
+          if (typeof _prevHandle === "function") {
+            try {
+              _prevHandle(msg);
+            } catch (e) {
+              /*ignore*/
+            }
+          }
+        };
+      })();
+      // === /DATASET MAPPER ===================================================
+    </script>
+
+    <!-- === ENGINEER LIVE WIRING (CSV → Real-time) ============================== -->
+    <script>
+      (function () {
+        if (window.__ENG_LIVE_PATCH__) return;
+        window.__ENG_LIVE_PATCH__ = true;
+
+        // ---------- LIVE store ----------
+        const LIVE = (window.__LIVE = window.__LIVE || {
+          looms: {},
+          alerts: [],
+          alertsByLoom: {},
+          actions: { todo: [], done: [] },
+          __lastMsgs: [],
+        });
+
+        function loomNumFromDeviceId(device_id) {
+          if (!device_id) return null;
+          const m =
+            String(device_id).match(/(\d{1,2})$/) ||
+            String(device_id).match(/(\d{1,2})/);
+          return m ? parseInt(m[1], 10) : null;
+        }
+
+        // ---------- CSV row → normalized object ----------
+        function normalizeCSV(msg) {
+          const n = {};
+          n.device_id = msg.device_id || msg.deviceId;
+          n.timestamp = msg.timestamp || msg.time || msg.ts;
+          n.ehu = msg.ehu_score != null ? Number(msg.ehu_score) : undefined;
+          n.temp_C = msg.temp_C != null ? Number(msg.temp_C) : undefined;
+          n.humidity_pct =
+            msg.humidity_pct != null ? Number(msg.humidity_pct) : undefined;
+          n.dust_ug_m3 =
+            msg.dust_ug_m3 != null ? Number(msg.dust_ug_m3) : undefined;
+          n.voc_ppb = msg.voc_ppb != null ? Number(msg.voc_ppb) : undefined;
+          n.sensor_health = msg.sensor_health;
+          n.comm_status = msg.comm_status;
+          n.status = msg.status || msg.alert;
+          n.scenario = msg.scenario;
+
+          // defect fields
+          n.defect_detected =
+            String(msg.defect_detected || "").toLowerCase() === "yes";
+          n.defect_type = msg.defect_type;
+          n.defect_severity = msg.defect_severity;
+          n.defect_confidence_pct =
+            msg.defect_confidence_pct != null
+              ? Number(msg.defect_confidence_pct)
+              : undefined;
+
+          // action fields from dataset (optional)
+          n.action_taken = msg.action_taken;
+          n.action_owner = msg.action_owner;
+          n.verification_due = msg.verification_due;
+          n.task_status = msg.task_status;
+          n.assigned_to = msg.assigned_to;
+          n.sla_min = msg.sla_min;
+
+          return n;
+        }
+
+        function applyToLive(n) {
+          const ln = loomNumFromDeviceId(n.device_id);
+          if (ln == null) return;
+
+          // Store latest loom snapshot
+          LIVE.looms[ln] = Object.assign(LIVE.looms[ln] || {}, n);
+
+          // Alerts aggregation used by Engineer views
+          const alerts = LIVE.alerts;
+          const by = (LIVE.alertsByLoom = LIVE.alertsByLoom || {});
+          const list = (by[ln] = by[ln] || []);
+          function pushAlert(level, message) {
+            const a = { loom: ln, time: n.timestamp || "", level, message };
+            alerts.push(a);
+            list.push(a);
+            if (alerts.length > 400) alerts.shift();
+            if (list.length > 80) list.shift();
+          }
+
+          if (n.defect_detected) {
+            pushAlert(
+              "crit",
+              `Defect ${n.defect_type || ""} (${n.defect_severity || ""}, ${
+                n.defect_confidence_pct || ""
+              }%)`
+            );
+          }
+          if (typeof n.temp_C === "number" && n.temp_C > 35)
+            pushAlert("warn", `High temperature ${Math.round(n.temp_C)}°C`);
+          if (typeof n.dust_ug_m3 === "number" && n.dust_ug_m3 > 45)
+            pushAlert("warn", `High dust ${Math.round(n.dust_ug_m3)} µg/m³`);
+          if (typeof n.voc_ppb === "number" && n.voc_ppb > 300)
+            pushAlert("warn", `High VOC ${Math.round(n.voc_ppb)} ppb`);
+          if (String(n.comm_status || "").toLowerCase() === "down")
+            pushAlert("crit", "Firmware/Comms Down");
+
+          // Actions
+          const nowKey = `${ln}|${n.timestamp || ""}`;
+          if (n.action_taken) {
+            LIVE.actions.done.push({
+              key: "done|" + nowKey,
+              time: n.timestamp || "",
+              title: n.action_taken,
+              desc: n.action_owner ? "By: " + n.action_owner : "",
+            });
+            if (LIVE.actions.done.length > 100) LIVE.actions.done.shift();
+          }
+          if (
+            n.task_status &&
+            String(n.task_status).toLowerCase() !== "completed"
+          ) {
+            LIVE.actions.todo.push({
+              key: "todo|" + nowKey,
+              time: n.timestamp || "",
+              title: n.task_status || "Pending Task",
+              desc:
+                (n.assigned_to ? "Assigned to: " + n.assigned_to : "") +
+                (n.sla_min ? " | SLA: " + n.sla_min + "m" : ""),
+            });
+            if (LIVE.actions.todo.length > 100) LIVE.actions.todo.shift();
+          }
+
+          LIVE.__lastMsgs.push(n);
+          if (LIVE.__lastMsgs.length > 1000) LIVE.__lastMsgs.shift();
+        }
+
+        // Wrap existing handler
+        const _prevHandle = window.handleMessage;
+        window.handleMessage = function (msg) {
+          try {
+            applyToLive(normalizeCSV(msg));
+          } catch (e) {
+            /* ignore */
+          }
+          if (typeof _prevHandle === "function") {
+            try {
+              _prevHandle(msg);
+            } catch (e) {}
+          }
+        };
+
+        // ---------- Engineer renderers ----------
+        function ensureContainers() {
+          const errView = document.getElementById("engErrorsView");
+          if (errView) {
+            if (!document.getElementById("engCritical"))
+              errView.insertAdjacentHTML(
+                "beforeend",
+                '<div class="card"><h3>🚨 Critical Errors</h3><div id="engCritical"></div></div>'
+              );
+            if (!document.getElementById("engWarnings"))
+              errView.insertAdjacentHTML(
+                "beforeend",
+                '<div class="card" style="margin-top:20px"><h3>⚠️ Warnings</h3><div id="engWarnings"></div></div>'
+              );
+          }
+          const evView = document.getElementById("engEventsView");
+          if (evView && !document.getElementById("engEventTimeline"))
+            evView.insertAdjacentHTML(
+              "beforeend",
+              '<div class="card"><h3>🕗 Recent Events</h3><div id="engEventTimeline"></div></div>'
+            );
+        }
+        ensureContainers();
+
+        const seenKey = new Set();
+        const ENG = { critical: [], warnings: [], timeline: [] };
+
+        function sweepFromAlerts() {
+          const arr = LIVE.alerts || [];
+          for (const a of arr.slice(-200)) {
+            const k = `${a.loom}|${a.time}|${a.message}`;
+            if (seenKey.has(k)) continue;
+            seenKey.add(k);
+            if (
+              a.level === "crit" ||
+              /stall|timeout|down|firmware|controller/i.test(a.message || "")
+            ) {
+              ENG.critical.push(a);
+            } else {
+              ENG.warnings.push(a);
+            }
+            ENG.timeline.push(a);
+            if (ENG.critical.length > 50) ENG.critical.shift();
+            if (ENG.warnings.length > 80) ENG.warnings.shift();
+            if (ENG.timeline.length > 120) ENG.timeline.shift();
+          }
+        }
+
+        function esc(x) {
+          return x == null ? "" : String(x);
+        }
+        function renderEngineer() {
+          const cEl = document.getElementById("engCritical");
+          const wEl = document.getElementById("engWarnings");
+          const tEl = document.getElementById("engEventTimeline");
+          const dEl = document.getElementById("engActionsDone");
+          const todoEl = document.getElementById("engActionsTodo");
+
+          if (cEl)
+            cEl.innerHTML = ENG.critical
+              .slice()
+              .reverse()
+              .map(
+                (e) => `
+      <div class="log-item">
+        <div class="log-header"><div class="log-type">CRITICAL</div><div class="log-time">${esc(
+          e.time
+        )}</div></div>
+        <div class="log-desc"><b>Location:</b> Loom ${esc(e.loom)}<br>${esc(
+                  e.message
+                )}</div>
+      </div>`
+              )
+              .join("");
+
+          if (wEl)
+            wEl.innerHTML = ENG.warnings
+              .slice()
+              .reverse()
+              .map(
+                (e) => `
+      <div class="log-item" style="border-left-color:#ff9800;background:rgba(255,152,0,.06)">
+        <div class="log-header"><div class="log-type" style="color:#ff9800">WARNING</div><div class="log-time">${esc(
+          e.time
+        )}</div></div>
+        <div class="log-desc"><b>Location:</b> Loom ${esc(e.loom)}<br>${esc(
+                  e.message
+                )}</div>
+      </div>`
+              )
+              .join("");
+
+          if (tEl)
+            tEl.innerHTML = ENG.timeline
+              .slice()
+              .reverse()
+              .map(
+                (e) => `
+      <div class="log-item" style="background:#0f1626;border-left-color:#64b5f6">
+        <div class="log-header"><div class="log-type" style="color:#64b5f6">EVENT</div><div class="log-time">${esc(
+          e.time
+        )}</div></div>
+        <div class="log-desc">${esc(e.message)} (Loom ${esc(e.loom)})</div>
+      </div>`
+              )
+              .join("");
+
+          if (dEl) {
+            dEl.innerHTML = (LIVE.actions.done || [])
+              .slice(-20)
+              .reverse()
+              .map(
+                (a) => `
+        <div class="action-item"><div class="action-title">${esc(
+          a.title
+        )}</div><div class="action-desc">${a.desc || ""}<br><b>Time:</b> ${esc(
+                  a.time
+                )}</div></div>
+      `
+              )
+              .join("");
+          }
+          if (todoEl) {
+            todoEl.innerHTML = (LIVE.actions.todo || [])
+              .slice(-20)
+              .reverse()
+              .map(
+                (a) => `
+        <div class="action-item" style="border-left-color:#ff9800;background:rgba(255,152,0,.06)">
+          <div class="action-title" style="color:#ff9800">${esc(a.title)}</div>
+          <div class="action-desc">${a.desc || ""}<br><b>Raised:</b> ${esc(
+                  a.time
+                )}</div>
+        </div>
+      `
+              )
+              .join("");
+          }
+        }
+
+        function tick() {
+          try {
+            sweepFromAlerts();
+            renderEngineer();
+          } catch (e) {
+            /* ignore */
+          }
+        }
+        tick();
+        setInterval(tick, 1000);
+      })();
+    </script>
+    <!-- === /ENGINEER LIVE WIRING ============================================== -->
+  </body>
+</html>
